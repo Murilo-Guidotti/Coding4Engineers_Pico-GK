@@ -1,0 +1,26 @@
+c:\Users\Usuario\Downloads\PicoGK Test\bin\Debug\net10.0\PicoGK Test.exe
+c:\Users\Usuario\Downloads\PicoGK Test\bin\Debug\net10.0\PicoGK Test.deps.json
+c:\Users\Usuario\Downloads\PicoGK Test\bin\Debug\net10.0\PicoGK Test.runtimeconfig.json
+c:\Users\Usuario\Downloads\PicoGK Test\bin\Debug\net10.0\PicoGK Test.dll
+c:\Users\Usuario\Downloads\PicoGK Test\bin\Debug\net10.0\PicoGK Test.pdb
+c:\Users\Usuario\Downloads\PicoGK Test\bin\Debug\net10.0\PicoGK.dll
+c:\Users\Usuario\Downloads\PicoGK Test\bin\Debug\net10.0\runtimes\osx-arm64\native\picogk.1.7.dylib
+c:\Users\Usuario\Downloads\PicoGK Test\bin\Debug\net10.0\runtimes\osx-arm64\native\picogk.1.7_liblzma.5.dylib
+c:\Users\Usuario\Downloads\PicoGK Test\bin\Debug\net10.0\runtimes\osx-arm64\native\picogk.1.7_libzstd.1.dylib
+c:\Users\Usuario\Downloads\PicoGK Test\bin\Debug\net10.0\runtimes\win-x64\native\blosc.dll
+c:\Users\Usuario\Downloads\PicoGK Test\bin\Debug\net10.0\runtimes\win-x64\native\lz4.dll
+c:\Users\Usuario\Downloads\PicoGK Test\bin\Debug\net10.0\runtimes\win-x64\native\picogk.1.7.dll
+c:\Users\Usuario\Downloads\PicoGK Test\bin\Debug\net10.0\runtimes\win-x64\native\tbb12.dll
+c:\Users\Usuario\Downloads\PicoGK Test\bin\Debug\net10.0\runtimes\win-x64\native\zlib1.dll
+c:\Users\Usuario\Downloads\PicoGK Test\bin\Debug\net10.0\runtimes\win-x64\native\zstd.dll
+c:\Users\Usuario\Downloads\PicoGK Test\obj\Debug\net10.0\PicoGK Test.csproj.AssemblyReference.cache
+c:\Users\Usuario\Downloads\PicoGK Test\obj\Debug\net10.0\PicoGK Test.GeneratedMSBuildEditorConfig.editorconfig
+c:\Users\Usuario\Downloads\PicoGK Test\obj\Debug\net10.0\PicoGK Test.AssemblyInfoInputs.cache
+c:\Users\Usuario\Downloads\PicoGK Test\obj\Debug\net10.0\PicoGK Test.AssemblyInfo.cs
+c:\Users\Usuario\Downloads\PicoGK Test\obj\Debug\net10.0\PicoGK Test.csproj.CoreCompileInputs.cache
+c:\Users\Usuario\Downloads\PicoGK Test\obj\Debug\net10.0\PicoGK T.1B316041.Up2Date
+c:\Users\Usuario\Downloads\PicoGK Test\obj\Debug\net10.0\PicoGK Test.dll
+c:\Users\Usuario\Downloads\PicoGK Test\obj\Debug\net10.0\refint\PicoGK Test.dll
+c:\Users\Usuario\Downloads\PicoGK Test\obj\Debug\net10.0\PicoGK Test.pdb
+c:\Users\Usuario\Downloads\PicoGK Test\obj\Debug\net10.0\PicoGK Test.genruntimeconfig.cache
+c:\Users\Usuario\Downloads\PicoGK Test\obj\Debug\net10.0\ref\PicoGK Test.dll

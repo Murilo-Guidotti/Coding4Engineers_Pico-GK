@@ -1,0 +1,10 @@
+{
+  "version": 2,
+  "dgSpecHash": "KzlZENqBuao=",
+  "success": true,
+  "projectFilePath": "C:\\Users\\Usuario\\Downloads\\Coding4Engineers\\Coding4Engineers.csproj",
+  "expectedPackageFiles": [
+    "C:\\Users\\Usuario\\.nuget\\packages\\picogk\\1.7.7.5\\picogk.1.7.7.5.nupkg.sha512"
+  ],
+  "logs": []
+}
