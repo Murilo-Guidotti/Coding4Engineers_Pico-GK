@@ -24,3 +24,4 @@ C:\Users\Usuario\Downloads\Coding4Engineers\obj\Debug\net10.0\refint\Coding4Engi
 C:\Users\Usuario\Downloads\Coding4Engineers\obj\Debug\net10.0\Coding4Engineers.pdb
 C:\Users\Usuario\Downloads\Coding4Engineers\obj\Debug\net10.0\Coding4Engineers.genruntimeconfig.cache
 C:\Users\Usuario\Downloads\Coding4Engineers\obj\Debug\net10.0\ref\Coding4Engineers.dll
+C:\Users\Usuario\Downloads\Coding4Engineers\obj\Debug\net10.0\Coding4Engineers.sourcelink.json

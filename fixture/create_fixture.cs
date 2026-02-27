@@ -1,13 +1,13 @@
 using System.Numerics;
 using PicoGK;
 
-namespace Coding4Engineers
+namespace Coding4Engineers.fixture
 {
-    public class FixtureMakerApp
+    public static class FixtureMakerApp
     {
         public static void Run()
         {
-            Fixture.BasePlate       oBase = new(new Vector2(),1,1);
+            Fixture.BasePlate       oBase = new(new (300,200),20,3);
 
             // ~~ Import the STL from a File in the location X ~~
             Mesh mshSmall = Mesh.mshFromStlFile("../../../STLs/teapot.stl");
@@ -15,14 +15,14 @@ namespace Coding4Engineers
             Mesh mshObject = mshSmall.mshCreateTransformed(new(6,6,6), Vector3.Zero);
 
             // ~~ Create the object ~~
-            Fixture.Object oObject = new(mshObject,
-                                        20,
-                                        35,
-                                        3,
-                                        20);
+            Fixture.Object oObject = new(       mshObject,
+                                        10,
+                                            22, 
+                                            8,
+                                            25);
             
             // ~~ Create the fixture ~~            
-            Fixture oFixture = new(oBase, oObject, new ProgressReporter.Silent());
+            Fixture oFixture = new(oBase, oObject, new ProgressReporter.Active());
             
             
             // ~~ Export the Fixture as an STL file ~~
@@ -100,46 +100,87 @@ namespace Coding4Engineers
     
     public class Fixture
     {
+        
         // ~~ Creates the Baseplate for the fixture ~~
         public class BasePlate
         {
             public BasePlate(   Vector2 vecSizeMM,
                                 float fHoleSpacingMM,
-                                float fHoleDiameterMM)
+                                float fHoleRadiusMM)
             {
                 m_vecSize = vecSizeMM;
-                m_fHoleDiameter = fHoleDiameterMM;
+                m_fHoleRadius = fHoleRadiusMM;
                 m_fHoleSpacing = fHoleSpacingMM;
             }
 
-            public float HoleDiameter => m_fHoleDiameter;
+            public float HoleRadius() => m_fHoleRadius;
 
-            public float HoleSpacing => m_fHoleSpacing;
+            public float HoleSpacing() => m_fHoleSpacing;
             
-            public Vector2  vecSize => m_vecSize;
+            public Vector2  vecSize() => m_vecSize;
 
-            public bool bDoesFit(Voxels voxFlange)
+            public bool bDoesFit(in Voxels voxFlange)
             {
+                BBox3 oBox = voxFlange.mshAsMesh().oBoundingBox();
+                
+                
+                if (oBox.vecSize().X > m_vecSize.X)
+                    return false;
+                
+                if (oBox.vecSize().Y > m_vecSize.Y)
+                    return false;
+                
                 return true;
             }
 
             public Voxels voxCreateMountableFlange(in Voxels voxFlange)
             {
+                if (!bDoesFit(voxFlange))
+                    throw new Exception("Flange doesn't fit onto the base plate");
 
-                Lattice latDrill = new();
-                for (int x = 0; x < nCountX; x++)
-                {
-                    for (int y = 0; y < nCountY; y++)
-                    {
-                        latDrill.AddBeam();
-                    }
-                }
+
+                BBox3 oBox = voxFlange.mshAsMesh().oBoundingBox();
                 
-                return new(voxFlange);
+                int nXCount = (int)  float.Ceiling(oBox.vecSize().X / m_fHoleSpacing) + 1; 
+                int nYCount = (int)  float.Ceiling(oBox.vecSize().Y / m_fHoleSpacing) + 1;
+
+                Vector3 vecOrigin = oBox.vecCenter() - new Vector3(     m_fHoleSpacing * (nXCount / 2),
+                                                                        m_fHoleSpacing * (nYCount /2),
+                                                                        0);
+
+                Vector3 vecBegin    = vecOrigin;
+                Vector3 vecEnd      = vecOrigin;
+
+                vecBegin.Z  = oBox.vecMax.Z + 1;
+                vecEnd.Z    = oBox.vecMin.Z - 1;
+                
+                Lattice latDrill = new();
+                
+                for (int x = 0; x < nXCount; x++)
+                {
+                    vecBegin.Y  = vecOrigin.Y;
+                    vecEnd.Y    = vecOrigin.Y;
+                    
+                    for (int y = 0; y < nYCount; y++)
+                    {
+                        latDrill.AddBeam(vecBegin, vecEnd, m_fHoleRadius, m_fHoleRadius);
+
+                        vecBegin.Y  += m_fHoleSpacing;
+                        vecEnd.Y    += m_fHoleSpacing;
+                    }
+
+                    vecBegin.X  += m_fHoleSpacing;
+                    vecEnd.X    += m_fHoleSpacing;
+                }
+
+                
+                Voxels  voxDrilledFlange = voxFlange - new Voxels(latDrill); // ~~ Subtract ~~
+                
+                return voxDrilledFlange;
             }
 
             float m_fHoleSpacing;
-            float m_fHoleDiameter;
+            float m_fHoleRadius;
             Vector2 m_vecSize;
         }
         
@@ -151,23 +192,26 @@ namespace Coding4Engineers
                 float fObjectBottomMM,
                 float fSleeveMM,
                 float fWallMM,
-                float fFlangeMM)
+                float fFlangeMM,
+                float fObjectTolerance = 0.1f)
             {
                 if (fObjectBottomMM < 0f)
-                    throw new Exception("fObjectBottomMM must be greater than or equal to 0.");
+                    throw new Exception("fObjectBottomMM must be greater than 0.");
+                
+                if(fObjectTolerance < 0f)
+                    throw new Exception("fObjectTolerance must be greater than 0.");
 
                 BBox3 oObjectBounds = msh.oBoundingBox();
                 Vector3 vecOffset = new Vector3(-oObjectBounds.vecCenter().X,
                     -oObjectBounds.vecCenter().Y,
                     -oObjectBounds.vecMin.Z + fObjectBottomMM);
-
-                m_fObjectTop = -oObjectBounds.vecMax.Z + fObjectBottomMM;
             
-                m_voxObject     = new Voxels(msh.mshCreateTransformed(Vector3.One, vecOffset));
-                m_fObjectBottom = fObjectBottomMM;
-                m_fSleeve       = fSleeveMM;
-                m_fWall         = fWallMM;
-                m_fFlange       = fFlangeMM;
+                m_voxObject         = new Voxels(msh.mshCreateTransformed(Vector3.One, vecOffset));
+                m_fObjectBottom     = fObjectBottomMM;
+                m_fSleeve           = fSleeveMM;
+                m_fWall             = fWallMM;
+                m_fFlange           = fFlangeMM;
+                m_fObjectTolerance  = fObjectTolerance;
             }
             
             public Voxels voxObject()
@@ -195,18 +239,19 @@ namespace Coding4Engineers
                 return m_fFlange;
             }
 
-            public float m_fObjectTopMM()
+            public float FObjectTolerance()
             {
-                return m_fObjectTop;  
-            } 
+                return m_fObjectTolerance;
+            }
 
-            readonly float       m_fObjectTop; // ~ Acho esses "Readonly" meio inutil ~
+            // ~ Acho esses "Readonly" meio inutil ~
         
             readonly Voxels      m_voxObject;
             readonly float       m_fObjectBottom;
             readonly float       m_fSleeve;
             readonly float       m_fWall;
             readonly float       m_fFlange;
+            readonly float       m_fObjectTolerance;
         }
         
         
@@ -248,17 +293,13 @@ namespace Coding4Engineers
             BBox3 oFlangeBounds = voxFlange.mshAsMesh().oBoundingBox();
             oFlangeBounds.vecMin.Z = 0;
             oFlangeBounds.vecMax.Z = oObject.fFlangeHeightMM();
-
-            Mesh mshIntersectFlange = Utils.mshCreateCube(oFlangeBounds);
-            voxFlange.BoolIntersect(new Voxels(mshIntersectFlange));
+            
+            voxFlange &= new Voxels(Utils.mshCreateCube(oFlangeBounds)); // ~~ Intersect ~~
             
             oProgress.ReportTask("Flange done");
             
             // ~~ Adding the BasePlate Holes ~~
             
-            if (!oPlate.bDoesFit(voxFlange))
-                throw new Exception("Flange doesn't fit onto the base plate");
-
             voxFlange = oPlate.voxCreateMountableFlange(voxFlange);
             
             oProgress.ReportTask("Base plate done");
@@ -287,7 +328,7 @@ namespace Coding4Engineers
             
             oProgress.SetGroupMaterial(0, "da9c6b", 0.3f, 0.7f); // ~Default~
             oProgress.SetGroupMaterial(2, "FA02D755", 0.3f, 0.7f);
-            oProgress.SetGroupMaterial(1, "20202055", 0.5f, 0.5f);
+            oProgress.SetGroupMaterial(1, "10101050", 0.5f, 0.5f);
             
             oProgress.AddObject(oObject.voxObject(), 1);
             oProgress.AddObject(m_voxFixture);
